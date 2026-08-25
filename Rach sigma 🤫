@@ -1,0 +1,512 @@
+-- // DATA HUD - ULTIMATE COMPLETE EDITION WITH LOADING // --
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:FindFirstChildOfClass("PlayerGui") or CoreGui
+local Camera = Workspace.CurrentCamera
+
+pcall(function()
+    if PlayerGui:FindFirstChild("DataHUD_Main") then PlayerGui.DataHUD_Main:Destroy() end
+    if PlayerGui:FindFirstChild("DataHUD_FloatingButtons") then PlayerGui.DataHUD_FloatingButtons:Destroy() end
+end)
+
+-- // ROOT CONTAINER CHO MENU CHÍNH & LOADING // --
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DataHUD_Main"
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+ScreenGui.ResetOnSpawn = false
+pcall(function() ScreenGui.Parent = PlayerGui end)
+
+-- // ROOT CONTAINER CHO NÚT BẤM NỔI & THÔNG BÁO // --
+local FloatGui = Instance.new("ScreenGui")
+FloatGui.Name = "DataHUD_FloatingButtons"
+FloatGui.IgnoreGuiInset = true
+FloatGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+FloatGui.ResetOnSpawn = false
+pcall(function() FloatGui.Parent = PlayerGui end)
+
+-- // MÀN HÌNH LOADING HOÀNH TRÁNG (HIỆU ỨNG MỞ ĐẦU) // --
+local LoadFrame = Instance.new("Frame")
+LoadFrame.Size = UDim2.new(1, 0, 1, 0)
+LoadFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+LoadFrame.BackgroundTransparency = 0
+LoadFrame.BorderSizePixel = 0
+LoadFrame.ZIndex = 999
+LoadFrame.Parent = ScreenGui
+
+local LoadText = Instance.new("TextLabel")
+LoadText.Size = UDim2.new(0, 400, 0, 100)
+LoadText.Position = UDim2.new(0.5, -200, 0.5, -50)
+LoadText.BackgroundTransparency = 1
+LoadText.TextColor3 = Color3.fromRGB(0, 255, 128)
+LoadText.TextSize = 28
+LoadText.Font = Enum.Font.Code
+LoadText.Text = "DATA HUD LOADING..."
+LoadText.TextTransparency = 1
+LoadText.ZIndex = 1000
+LoadText.Parent = LoadFrame
+
+task.spawn(function()
+    pcall(function()
+        TweenService:Create(LoadText, TweenInfo.new(0.8), {TextTransparency = 0}):Play()
+        task.wait(1.2)
+        TweenService:Create(LoadFrame, TweenInfo.new(0.8), {BackgroundTransparency = 1}):Play()
+        TweenService:Create(LoadText, TweenInfo.new(0.8), {TextTransparency = 1}):Play()
+        task.wait(0.8)
+        LoadFrame:Destroy()
+    end)
+end)
+
+-- // DÒNG THÔNG BÁO Ở GÓC TRÊN BÊN PHẢI // --
+local NotifFrame = Instance.new("Frame", FloatGui)
+NotifFrame.Name = "NotificationBox"
+NotifFrame.Size = UDim2.new(0, 260, 0, 45)
+NotifFrame.Position = UDim2.new(1, -280, 0, 20)
+NotifFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+NotifFrame.BackgroundTransparency = 0.2
+NotifFrame.BorderSizePixel = 0
+Instance.new("UICorner", NotifFrame).CornerRadius = UDim.new(0, 8)
+local NotifStroke = Instance.new("UIStroke", NotifFrame)
+NotifStroke.Color = Color3.fromRGB(0, 255, 128)
+NotifStroke.Thickness = 1.5
+
+local NotifText = Instance.new("TextLabel", NotifFrame)
+NotifText.Size = UDim2.new(1, -10, 1, 0)
+NotifText.Position = UDim2.new(0, 5, 0, 0)
+NotifText.BackgroundTransparency = 1
+NotifText.TextColor3 = Color3.fromRGB(0, 255, 128)
+NotifText.Font = Enum.Font.Code
+NotifText.TextSize = 11
+NotifText.Text = "⚡ [SYSTEM]: Script Loaded Successfully! Chúc anh chơi game vui vẻ nhé~"
+NotifText.TextWrapped = true
+
+task.spawn(function()
+    task.wait(5)
+    pcall(function()
+        TweenService:Create(NotifFrame, TweenInfo.new(0.8), {BackgroundTransparency = 1}):Play()
+        TweenService:Create(NotifText, TweenInfo.new(0.8), {TextTransparency = 1}):Play()
+        TweenService:Create(NotifStroke, TweenInfo.new(0.8), {Transparency = 1}):Play()
+        task.wait(0.8)
+        NotifFrame:Destroy()
+    end)
+end)
+
+-- // NÚT BẬT TẮT NỔI NGOÀI MÀN HÌNH (CÓ THỂ KÉO THẢ) // --
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Name = "ToggleHUD"
+ToggleBtn.Size = UDim2.new(0, 60, 0, 60)
+ToggleBtn.Position = UDim2.new(0, 25, 0.5, -30)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+ToggleBtn.TextColor3 = Color3.fromRGB(0, 255, 128)
+ToggleBtn.Text = "DATA\nHUD"
+ToggleBtn.TextSize = 12
+ToggleBtn.Font = Enum.Font.Code
+ToggleBtn.AutoButtonColor = false
+ToggleBtn.Parent = FloatGui
+
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(1, 0)
+local UIStrokeBtn = Instance.new("UIStroke", ToggleBtn)
+UIStrokeBtn.Color = Color3.fromRGB(0, 255, 128)
+UIStrokeBtn.Thickness = 2
+
+local btnDragging, btnDragStart, btnStartPos
+ToggleBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        btnDragging = true
+        btnDragStart = input.Position
+        btnStartPos = ToggleBtn.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if btnDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - btnDragStart
+        ToggleBtn.Position = UDim2.new(btnStartPos.X.Scale, btnStartPos.X.Offset + delta.X, btnStartPos.Y.Scale, btnStartPos.Y.Offset + delta.Y)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        btnDragging = false
+    end
+end)
+
+-- // NÚT TUA NGƯỢC THỜI GIAN (REWIND) // --
+local RewindBtn = Instance.new("TextButton")
+RewindBtn.Name = "RewindButton"
+RewindBtn.Size = UDim2.new(0, 50, 0, 50)
+RewindBtn.Position = UDim2.new(0, 30, 0.5, -95)
+RewindBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+RewindBtn.TextColor3 = Color3.fromRGB(255, 165, 0)
+RewindBtn.Text = "⏪\nREW"
+RewindBtn.TextSize = 10
+RewindBtn.Font = Enum.Font.Code
+RewindBtn.AutoButtonColor = false
+RewindBtn.Parent = FloatGui
+
+Instance.new("UICorner", RewindBtn).CornerRadius = UDim.new(1, 0)
+local RewindStroke = Instance.new("UIStroke", RewindBtn)
+RewindStroke.Color = Color3.fromRGB(255, 165, 0)
+RewindStroke.Thickness = 2
+
+local positionHistory = {}
+local isRewinding = false
+
+task.spawn(function()
+    while task.wait(0.1) do
+        pcall(function()
+            if not isRewinding and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                local hrp = LocalPlayer.Character.HumanoidRootPart
+                table.insert(positionHistory, hrp.CFrame)
+                if #positionHistory > 60 then
+                    table.remove(positionHistory, 1)
+                end
+            end
+        end)
+    end
+end)
+
+RewindBtn.MouseButton1Click:Connect(function()
+    if isRewinding or #positionHistory == 0 then return end
+    isRewinding = true
+    RewindBtn.BackgroundColor3 = Color3.fromRGB(100, 50, 0)
+    
+    local historyCopy = {}
+    for i = #positionHistory, 1, -1 do
+        table.insert(historyCopy, positionHistory[i])
+    end
+    
+    task.spawn(function()
+        pcall(function()
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                for _, cf in ipairs(historyCopy) do
+                    if not hrp or not hrp.Parent then break end
+                    hrp.CFrame = cf
+                    task.wait(0.015)
+                end
+            end
+        end)
+        table.clear(positionHistory)
+        isRewinding = false
+        RewindBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    end)
+end)
+
+-- // NÚT TÀNG HÌNH MỜ MỜ (INVIS) // --
+local InvisBtn = Instance.new("TextButton")
+InvisBtn.Name = "InvisButton"
+InvisBtn.Size = UDim2.new(0, 50, 0, 50)
+InvisBtn.Position = UDim2.new(0, 30, 0.5, -150)
+InvisBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+InvisBtn.TextColor3 = Color3.fromRGB(0, 255, 255)
+InvisBtn.Text = "👻\nINVIS"
+InvisBtn.TextSize = 10
+InvisBtn.Font = Enum.Font.Code
+InvisBtn.AutoButtonColor = false
+InvisBtn.Parent = FloatGui
+
+Instance.new("UICorner", InvisBtn).CornerRadius = UDim.new(1, 0)
+local InvisStroke = Instance.new("UIStroke", InvisBtn)
+InvisStroke.Color = Color3.fromRGB(0, 255, 255)
+InvisStroke.Thickness = 2
+
+local isInvisible = false
+InvisBtn.MouseButton1Click:Connect(function()
+    isInvisible = not isInvisible
+    pcall(function()
+        local char = LocalPlayer.Character
+        if char then
+            for _, part in ipairs(char:GetDescendants()) do
+                if part:IsA("BasePart") or part:IsA("MeshPart") then
+                    if part.Name ~= "HumanoidRootPart" then
+                        part.Transparency = isInvisible and 0.5 or 0
+                    end
+                elseif part:IsA("Decal") then
+                    part.Transparency = isInvisible and 0.5 or 0
+                end
+            end
+            
+            local head = char:FindFirstChild("Head")
+            if head then
+                for _, tag in ipairs(head:GetChildren()) do
+                    if tag:IsA("BillboardGui") then
+                        tag.Enabled = not isInvisible
+                    end
+                end
+            end
+        end
+    end)
+    InvisBtn.BackgroundColor3 = isInvisible and Color3.fromRGB(0, 100, 100) or Color3.fromRGB(15, 15, 15)
+end)
+
+-- // MAIN MENU UI // --
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MenuPanel"
+MainFrame.Size = UDim2.new(0, 400, 0, 560)
+MainFrame.Position = UDim2.new(0.5, -200, 0.5, -280)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+local UIStrokeMain = Instance.new("UIStroke", MainFrame)
+UIStrokeMain.Color = Color3.fromRGB(0, 255, 128)
+UIStrokeMain.Thickness = 1.5
+
+local mainDragging, mainDragStart, mainStartPos
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        mainDragging = true
+        mainDragStart = input.Position
+        mainStartPos = MainFrame.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if mainDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - mainDragStart
+        MainFrame.Position = UDim2.new(mainStartPos.X.Scale, mainStartPos.X.Offset + delta.X, mainStartPos.Y.Scale, mainStartPos.Y.Offset + delta.Y)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        mainDragging = false
+    end
+end)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+local TitleLabel = Instance.new("TextLabel", MainFrame)
+TitleLabel.Size = UDim2.new(1, 0, 0, 40)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "[ DATA HUD : ULTIMATE EDITION ]"
+TitleLabel.Font = Enum.Font.Code
+TitleLabel.TextSize = 14
+
+task.spawn(function()
+    while TitleLabel and TitleLabel.Parent do
+        for i = 0, 1, 0.005 do
+            if not TitleLabel.Parent then break end
+            TitleLabel.TextColor3 = Color3.fromHSV(i, 1, 1)
+            task.wait(0.03)
+        end
+    end
+end)
+
+local StatusLabel = Instance.new("TextLabel", MainFrame)
+StatusLabel.Size = UDim2.new(1, 0, 0, 20)
+StatusLabel.Position = UDim2.new(0, 0, 0, 35)
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Text = "PING: 0ms | FPS: 60 | PLAYERS: 1"
+StatusLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+StatusLabel.Font = Enum.Font.Code
+StatusLabel.TextSize = 11
+
+RunService.RenderStepped:Connect(function(dt)
+    pcall(function()
+        if not StatusLabel.Parent then return end
+        local ping = math.floor(LocalPlayer:GetNetworkPing() * 1000 + 0.5)
+        local fps = math.floor(1 / dt + 0.5)
+        local count = #Players:GetPlayers()
+        StatusLabel.Text = string.format("PING: %dms | FPS: %d | PLAYERS: %d", ping, fps, count)
+    end)
+end)
+
+local Container = Instance.new("ScrollingFrame", MainFrame)
+Container.Size = UDim2.new(1, -20, 1, -75)
+Container.Position = UDim2.new(0, 10, 0, 65)
+Container.BackgroundTransparency = 1
+Container.CanvasSize = UDim2.new(0, 0, 0, 950)
+Container.ScrollBarThickness = 4
+
+local UIListLayout = Instance.new("UIListLayout", Container)
+UIListLayout.Padding = UDim.new(0, 8)
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local function createButton(name, text, iconStr, parent)
+    local btn = Instance.new("TextButton", parent)
+    btn.Name = name
+    btn.Size = UDim2.new(1, 0, 0, 36)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.Code
+    btn.TextSize = 12
+    btn.Text = iconStr .. "  " .. text
+    local corner = Instance.new("UICorner", btn)
+    corner.CornerRadius = UDim.new(0, 6)
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Color3.fromRGB(50, 50, 50)
+    return btn
+end
+
+createButton("FlyBtn", "LOAD: FLY MODULE", "✈️", Container).MouseButton1Click:Connect(function()
+    pcall(function()
+        loadstring(game:HttpGet("https://luascript-on.vercel.app/raw/04b29269-3c19-41a3-b065-ee61ee92a292"))()
+    end)
+end)
+
+createButton("SukunaBtn", "LOAD: SUKUNA MODULE", "⚡", Container).MouseButton1Click:Connect(function()
+    pcall(function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/zuzniiZm", true))()
+    end)
+end)
+
+-- // PLAYER SELECTION MATRIX // --
+local SelectedTarget = nil
+
+local TargetHeader = Instance.new("TextLabel", Container)
+TargetHeader.Size = UDim2.new(1, 0, 0, 25)
+TargetHeader.BackgroundTransparency = 1
+TargetHeader.Text = "🎯 TARGET MATRIX (SELECT A PLAYER):"
+TargetHeader.TextColor3 = Color3.fromRGB(0, 255, 128)
+TargetHeader.Font = Enum.Font.Code
+TargetHeader.TextSize = 11
+
+local PlayerScroll = Instance.new("ScrollingFrame", Container)
+PlayerScroll.Size = UDim2.new(1, 0, 0, 90)
+PlayerScroll.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+PlayerScroll.BorderSizePixel = 0
+PlayerScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+PlayerScroll.ScrollBarThickness = 4
+Instance.new("UICorner", PlayerScroll).CornerRadius = UDim.new(0, 6)
+
+local PlayerListLayout = Instance.new("UIListLayout", PlayerScroll)
+PlayerListLayout.Padding = UDim.new(0, 4)
+
+local function refreshPlayerList()
+    pcall(function()
+        for _, child in ipairs(PlayerScroll:GetChildren()) do
+            if child:IsA("TextButton") then child:Destroy() end
+        end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then
+                local pBtn = Instance.new("TextButton", PlayerScroll)
+                pBtn.Size = UDim2.new(1, -4, 0, 26)
+                pBtn.BackgroundColor3 = (SelectedTarget == p) and Color3.fromRGB(0, 100, 50) or Color3.fromRGB(35, 35, 35)
+                pBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+                pBtn.Font = Enum.Font.Code
+                pBtn.TextSize = 11
+                pBtn.Text = "👤 " .. p.Name
+                Instance.new("UICorner", pBtn).CornerRadius = UDim.new(0, 4)
+                pBtn.MouseButton1Click:Connect(function()
+                    SelectedTarget = p
+                    refreshPlayerList()
+                end)
+            end
+        end
+        PlayerScroll.CanvasSize = UDim2.new(0, 0, 0, #Players:GetPlayers() * 30)
+    end)
+end
+Players.PlayerAdded:Connect(refreshPlayerList)
+Players.PlayerRemoving:Connect(refreshPlayerList)
+refreshPlayerList()
+
+-- // SPECTATE / THEO DÕI // --
+local isSpectating = false
+local spectateConnection = nil
+
+local SpectateBtn = createButton("SpectateBtn", "SPECTATE TARGET (THEO DÕI)", "👁️", Container)
+SpectateBtn.MouseButton1Click:Connect(function()
+    if not SelectedTarget then return end
+    isSpectating = not isSpectating
+    if isSpectating then
+        SpectateBtn.Text = "👁️  STOP SPECTATING (ĐANG THEO DÕI)"
+        SpectateBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 50)
+        
+        spectateConnection = RunService.RenderStepped:Connect(function()
+            pcall(function()
+                if SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart") then
+                    Camera.CameraSubject = SelectedTarget.Character:FindFirstChildOfClass("Humanoid") or SelectedTarget.Character.HumanoidRootPart
+                else
+                    Camera.CameraSubject = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                end
+            end)
+        end)
+    else
+        SpectateBtn.Text = "👁️  SPECTATE TARGET (THEO DÕI)"
+        SpectateBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        
+        if spectateConnection then
+            spectateConnection:Disconnect()
+            spectateConnection = nil
+        end
+        pcall(function()
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+                Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            end
+        end)
+    end
+end)
+
+createButton("Opt1", "FREEZE TARGET (Ice Barrier)", "🧊", Container).MouseButton1Click:Connect(function()
+    pcall(function()
+        if SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart") then
+            local hrp = SelectedTarget.Character.HumanoidRootPart
+            local part = Instance.new("Part", Workspace)
+            part.Size = Vector3.new(4, 6, 4)
+            part.Position = hrp.Position
+            part.Anchored = true
+            part.Transparency = 0.5
+            part.BrickColor = BrickColor.new("Cyan")
+            hrp.Anchored = true
+        end
+    end)
+end)
+
+createButton("Opt2", "CAGE TARGET (Iron Cage)", "⛓️", Container).MouseButton1Click:Connect(function()
+    pcall(function()
+        if SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart") then
+            local hrp = SelectedTarget.Character.HumanoidRootPart
+            for i = 0, 360, 45 do
+                local bar = Instance.new("Part", Workspace)
+                bar.Size = Vector3.new(1, 8, 1)
+                bar.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(i), 0) * CFrame.new(0, 0, 3)
+                bar.Anchored = true
+                bar.BrickColor = BrickColor.new("Dark stone grey")
+            end
+        end
+    end)
+end)
+
+createButton("Opt3", "TELEPORT TARGET TO ME", "🧲", Container).MouseButton1Click:Connect(function()
+    pcall(function()
+        if SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart") then
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                SelectedTarget.Character.HumanoidRootPart.CFrame = LocalPlayer.Character.HumanoidRootPart.CFrame + Vector3.new(3, 0, 0)
+            end
+        end
+    end)
+end)
+
+createButton("Opt4", "TELEPORT TO TARGET", "🚀", Container).MouseButton1Click:Connect(function()
+    pcall(function()
+        if SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart") then
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = SelectedTarget.Character.HumanoidRootPart.CFrame + Vector3.new(0, 0, 3)
+            end
+        end
+    end)
+end)
+
+local cloneInstance = nil
+createButton("CloneBtn", "SPAWN CLONE & ANCHOR", "👥", Container).MouseButton1Click:Connect(function()
+    pcall(function()
+        local char = LocalPlayer.Character
+        if char then
+            char.Archivable = true
+            cloneInstance = char:Clone()
+            cloneInstance.Parent = Workspace
+            cloneInstance:SetPrimaryPartCFrame(char:GetPrimaryPartCFrame() + Vector3.new(5, 0, 5))
+ 
